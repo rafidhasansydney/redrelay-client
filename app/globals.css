@@ -297,3 +297,13 @@ fieldset .button{margin-top:18px}
   .panel-head{padding:14px}.panel-head h2{font-size:16px}
 }
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}*,*::before,*::after{animation-duration:.01ms!important;transition-duration:.01ms!important;scroll-behavior:auto!important}}
+.avatar,.profile-avatar{overflow:hidden;flex-shrink:0}
+.avatar img,.profile-avatar img{width:100%;height:100%;object-fit:cover}
+.account-menu{position:relative}
+.account-menu summary{display:flex;align-items:center;gap:9px;cursor:pointer;list-style:none;font-weight:600}
+.account-menu summary::-webkit-details-marker{display:none}
+.account-menu>div{position:absolute;z-index:10;top:calc(100% + 10px);right:0;min-width:170px;padding:6px;background:white;border:1px solid #e4e1e0;box-shadow:0 12px 30px #202a3412;border-radius:10px;display:grid}
+.account-menu a,.account-menu button{font:inherit;text-align:left;padding:10px 12px;border:none;background:none;color:var(--ink);border-radius:6px;cursor:pointer}
+.account-menu a:hover,.account-menu button:hover{background:#fbecef;color:var(--red)}
+.sidebar-logout{background:none;border:none;color:inherit;display:flex;align-items:center;gap:12px;padding:10px 8px;font:inherit;cursor:pointer;text-align:left}
+.button:disabled{opacity:.6;cursor:wait}
