@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
-import { ChatPreview } from "./PreviewExtras";
+import ChatAssistant from "./ChatAssistant";
 import Funding from "./Funding";
 import { LiveDonorSearch, LiveRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
 import { useSession, uploadAvatar, postAuth } from "../lib/session";
@@ -196,7 +196,8 @@ function Profile() {
     finally{setBusy(false);}
   }
   return <><PageTitle title="My profile" description="Review and update your donor information." action={<Button variant="outline" disabled={busy} onClick={()=>{setDistrict(user.district||"");setEdit(!edit);setMessage("");}}>{edit?"Cancel":"Edit profile"}</Button>}/><div className="form-card profile-card"><Avatar key={user.image} user={user} large/><form key={String(edit)+user.id+user.name+user.district+user.upazila+user.bloodGroup} onSubmit={save}><fieldset disabled={!edit || busy}><div className="form-grid"><Field label="Full name" name="name" defaultValue={user.name} required maxLength={100}/><Field label="Email address" type="email" value={user.email} disabled readOnly/><Field label="Blood group" name="bloodGroup" options={bloodGroups} defaultValue={user.bloodGroup} required/><LocationFields district={district} setDistrict={setDistrict} initialUpazila={district===user.district?user.upazila:""}/>{edit && <Field label="Profile photo" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"/>}</div>{edit && <Button type="submit" disabled={busy}>{busy?"Saving...":"Save changes"} <CheckCircle2 size={16}/></Button>}</fieldset>{message && <p role="status" className="form-hint">{message}</p>}</form></div></>;
-}function NotFound() {return <main className="container inner-page"><Empty icon={CircleHelp} title="Page not found" description="This page is not part of the current preview."><Button href="/">Go home</Button></Empty></main>;}
+}
+function NotFound() {return <main className="container inner-page"><Empty icon={CircleHelp} title="Page not found" description="This page is not part of the current preview."><Button href="/">Go home</Button></Empty></main>;}
 
 export default function RedRelay() {
   const path = usePathname();
@@ -209,6 +210,7 @@ export default function RedRelay() {
   let page = path === "/" ? <Home/> : auth ? <Auth key={path} register={path === "/register"}/> : path === "/search" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading donor search…</p></main>}><LiveDonorSearch/></Suspense> : path === "/donation-requests" ? <LiveRequests/> : path.startsWith("/donation-requests/") ? <LiveDetails key={path} id={path.split("/").at(-1)}/> : path === "/funding" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading funding...</p></main>}><Funding/></Suspense> : <NotFound/>;
   if(privatePage && status!=="authenticated") return <main className="container inner-page">{status==="error"?<Empty title="Connection unavailable" description={error}><Button onClick={refresh}>Try again</Button></Empty>:<p role="status">Checking your account...</p>}</main>;
   if (dashboard) return <Dashboard/>;
-  return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatPreview/></>}</>;
+  return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatAssistant/></>}</>;
 }
+
 
