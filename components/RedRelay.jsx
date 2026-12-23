@@ -7,6 +7,7 @@ import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import ChatAssistant from "./ChatAssistant";
 import Funding from "./Funding";
+import ContactInbox, { ContactForm, ContactNumber } from "./Contact";
 import { LiveDonorSearch, LiveRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
 import { useSession, uploadAvatar, postAuth } from "../lib/session";
 import locations from "../lib/locations.json";
@@ -69,7 +70,6 @@ function Footer() {
 }
 
 function Home() {
-  const [contactMessage, setContactMessage] = useState("");
   return <main>
     <section className="hero-wrap container">
       <div className="hero">
@@ -99,7 +99,7 @@ function Home() {
       </div>
     </section>
     <section className="section-tint"><div className="container groups-section"><Reveal><span className="section-kicker">Find the right blood group</span><h2>Every blood group matters.</h2><p>Choose a blood group to start your donor search.</p></Reveal><Reveal className="blood-grid">{bloodGroups.map(group => <Link href={"/search?group=" + encodeURIComponent(group)} className="blood-tile" key={group}><Droplet size={20}/><strong>{group}</strong><ArrowRight size={15}/></Link>)}</Reveal></div></section>
-    <section className="section container contact-grid" id="contact"><Reveal><span className="section-kicker">Contact us</span><h2>Let’s make it easier to help.</h2><p>Have a question about using RedRelay? Send a message to the platform team.</p><div className="contact-note"><CircleHelp size={22}/><span>For urgent medical needs, contact the treating hospital directly.</span></div></Reveal><Reveal className="form-card"><form onSubmit={e => { e.preventDefault(); setContactMessage("Preview only — message delivery will be enabled with the backend."); }}><div className="form-grid"><Field label="Name" required placeholder="Your name"/><Field label="Email" type="email" required placeholder="you@example.com"/></div><Field label="Message" textarea required placeholder="How can we help?"/><Button type="submit">Send message <Send size={16}/></Button>{contactMessage && <p className="form-hint" role="status">{contactMessage}</p>}</form></Reveal></section>
+    <section className="section container contact-grid" id="contact"><Reveal><span className="section-kicker">Contact us</span><h2>Let&apos;s make it easier to help.</h2><p>Have a question about using RedRelay? Send a message to the platform team.</p><ContactNumber/><div className="contact-note"><CircleHelp size={22}/><span>For urgent medical needs, contact the treating hospital directly.</span></div></Reveal><Reveal className="form-card"><ContactForm/></Reveal></section>
     <section className="container final-cta"><Reveal className="cta-panel"><div><HeartHandshake size={36}/><h2>One decision can make a difference.</h2><p>Be part of the network when someone needs help.</p></div><Button variant="light" href="/register">Become a donor <ArrowRight size={18}/></Button></Reveal></section>
   </main>;
 }
@@ -167,14 +167,14 @@ function Empty({ icon: Icon = Search, title, description, children }) {
   return <div className="empty"><div className="empty-icon"><Icon size={32}/></div><h3>{title}</h3><p>{description}</p>{children}</div>;
 }
 const donorLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/my-donation-requests","My requests",ClipboardList],["/dashboard/create-donation-request","Create request",Plus]];
-const adminLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/all-users","All users",Users],["/dashboard/all-blood-donation-request","All requests",ListChecks],["/dashboard/create-donation-request","Create request",Plus]];
+const adminLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/all-users","All users",Users],["/dashboard/contact-inbox","Contact inbox",Mail],["/dashboard/all-blood-donation-request","All requests",ListChecks],["/dashboard/create-donation-request","Create request",Plus]];
 
 function Dashboard() {
   const path = usePathname(); const {user,logout}=useSession(); const router=useRouter(); const role=user.role[0].toUpperCase()+user.role.slice(1);
   const [sideOpen, setSideOpen] = useState(false);
-  const links = role === "Donor" ? donorLinks : adminLinks.filter(l => role === "Admin" || !["/dashboard/all-users","/dashboard/create-donation-request"].includes(l[0]));
+  const links = role === "Donor" ? donorLinks : adminLinks.filter(l => role === "Admin" || !["/dashboard/all-users","/dashboard/contact-inbox","/dashboard/create-donation-request"].includes(l[0]));
   return <div className="dashboard"><aside className={"sidebar " + (sideOpen ? "sidebar-open" : "")}><Brand/><div className="side-caption">Workspace</div><nav>{links.map(([href,label,Icon]) => <Link key={href} href={href} onClick={() => setSideOpen(false)} className={path === href ? "side-active" : ""}><Icon size={19}/>{label}</Link>)}</nav><div className="side-bottom"><Link href="/funding"><Wallet size={19}/> Funding</Link><Link href="/"><ArrowLeft size={19}/> Back to website</Link><button className="sidebar-logout" onClick={async()=>{try{await logout();router.push("/");}catch{router.refresh();}}}><LogOut size={19}/> Log out</button></div></aside><div className="dashboard-main"><header className="dash-top"><div className="dash-breadcrumb"><button className="icon-btn dash-menu" aria-label="Open dashboard menu" onClick={() => setSideOpen(!sideOpen)}><Menu size={22}/></button><span>Dashboard</span><ChevronRight size={15}/><strong>{links.find(l => l[0] === path)?.[1] || "Overview"}</strong></div><div className="role-preview"><span>{role} · {user.status}</span><Avatar user={user}/></div></header><main className="dash-body">
-    {!links.some(l=>l[0]===path) && !(path.startsWith("/dashboard/edit-donation-request/") && role!=="Volunteer") ? <Empty icon={ShieldCheck} title="Page unavailable" description="This page is not available for your current role."><Button href="/dashboard">Back to dashboard</Button></Empty> : path === "/dashboard/profile" ? <Profile/> : path === "/dashboard/create-donation-request" ? <LiveRequestEditor/> : path.startsWith("/dashboard/edit-donation-request/") ? <LiveRequestEditor key={path} id={path.split("/").at(-1)}/> : path === "/dashboard/all-users" ? <LiveAdminUsers/> : path === "/dashboard/my-donation-requests" || path === "/dashboard/all-blood-donation-request" ? <><PageTitle title={path.includes("all-blood") ? "All blood donation requests" : "My donation requests"} description="Track, filter and manage requests." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={17}/> New request</Button> : null}/><LiveRequestTable key={path} all={path.includes("all-blood")}/></> : <LiveDashboardOverview/>}
+    {!links.some(l=>l[0]===path) && !(path.startsWith("/dashboard/edit-donation-request/") && role!=="Volunteer") ? <Empty icon={ShieldCheck} title="Page unavailable" description="This page is not available for your current role."><Button href="/dashboard">Back to dashboard</Button></Empty> : path === "/dashboard/profile" ? <Profile/> : path === "/dashboard/create-donation-request" ? <LiveRequestEditor/> : path.startsWith("/dashboard/edit-donation-request/") ? <LiveRequestEditor key={path} id={path.split("/").at(-1)}/> : path === "/dashboard/all-users" ? <LiveAdminUsers/> : path === "/dashboard/contact-inbox" ? <ContactInbox/> : path === "/dashboard/my-donation-requests" || path === "/dashboard/all-blood-donation-request" ? <><PageTitle title={path.includes("all-blood") ? "All blood donation requests" : "My donation requests"} description="Track, filter and manage requests." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={17}/> New request</Button> : null}/><LiveRequestTable key={path} all={path.includes("all-blood")}/></> : <LiveDashboardOverview/>}
   </main></div></div>;
 }
 function Profile() {
@@ -212,5 +212,7 @@ export default function RedRelay() {
   if (dashboard) return <Dashboard/>;
   return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatAssistant/></>}</>;
 }
+
+
 
 
