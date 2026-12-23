@@ -344,3 +344,11 @@ fieldset .button{margin-top:18px}
 @media(max-width:1000px){.live-results-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 @media(max-width:600px){.live-results-grid{grid-template-columns:1fr}.live-modal-actions{flex-wrap:wrap}.status-chart-row{grid-template-columns:88px 1fr 32px}}
 @media(prefers-reduced-motion:reduce){.loading-dot{animation:none}}
+/* Verified sandbox contributions and accessible native checkout dialog */
+.funding-notice{display:flex;gap:13px;align-items:flex-start;background:#fff7f5;border:1px solid #eddbd7;padding:18px 20px;border-radius:12px;margin-bottom:22px;color:#8e253d}
+.funding-notice svg{flex:none}.funding-notice p{font-size:13px;line-height:1.6;color:var(--muted);margin-top:4px}
+.payment-result{padding:23px;margin-bottom:22px;display:grid;gap:12px;justify-items:start}.payment-result h2{display:flex;align-items:center;gap:9px;font-size:21px}.payment-result h2 svg{color:#197557}
+.fund-dialog{border:0;border-radius:18px;padding:0;color:inherit;width:min(460px,calc(100% - 32px));max-height:calc(100% - 32px);margin:auto;box-shadow:0 18px 65px #2225;background:#fff}
+.fund-dialog::backdrop{background:#20242b70}.fund-dialog .modal{width:100%;box-shadow:none}.fund-dialog[open]{animation:fund-enter .22s ease-out both}.fund-form{display:grid;gap:14px}.fund-presets{display:flex;gap:8px;flex-wrap:wrap}.fund-presets .button{font-size:13px;min-height:38px;padding:8px 12px}.fund-presets .selected-amount{border-color:#b2193c;background:#fff1f3;color:#b2193c}
+@keyframes fund-enter{from{transform:translateY(10px);opacity:0}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.fund-dialog[open]{animation:none}}

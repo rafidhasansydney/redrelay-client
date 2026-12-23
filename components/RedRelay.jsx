@@ -6,6 +6,7 @@ import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import { ChatPreview } from "./PreviewExtras";
+import Funding from "./Funding";
 import { LiveDonorSearch, LiveRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
 import { useSession, uploadAvatar, postAuth } from "../lib/session";
 import locations from "../lib/locations.json";
@@ -140,7 +141,8 @@ function Auth({ register }) {
       const user=await refresh();
       if(!user) {setMessage("Account session could not be confirmed. Please try signing in.");return;}
       const requested=new URLSearchParams(window.location.search).get("next");
-      router.replace(requested && /^\/(dashboard(?:\/[^?#]*)?|funding|donation-requests\/[^?#]+)$/.test(requested) && !requested.includes("\\") ? requested : "/dashboard");
+      const nextFunding=requested?.startsWith("/funding?") ? new URL(requested,window.location.origin) : null;
+      if(nextFunding?.pathname==="/funding" && /^[a-f0-9]{24}$/.test(nextFunding.searchParams.get("transaction")||"")) { router.replace("/funding?"+new URLSearchParams({transaction:nextFunding.searchParams.get("transaction"),payment:nextFunding.searchParams.get("payment")||"returned"})); } else router.replace(requested && /^\/(dashboard(?:\/[^?#]*)?|funding|donation-requests\/[^?#]+)$/.test(requested) && !requested.includes("\\") ? requested : "/dashboard");
     } catch(error){setMessage(error.message || "Could not complete your request.");}
     finally{setBusy(false);}
   }
@@ -175,9 +177,6 @@ function Dashboard() {
     {!links.some(l=>l[0]===path) && !(path.startsWith("/dashboard/edit-donation-request/") && role!=="Volunteer") ? <Empty icon={ShieldCheck} title="Page unavailable" description="This page is not available for your current role."><Button href="/dashboard">Back to dashboard</Button></Empty> : path === "/dashboard/profile" ? <Profile/> : path === "/dashboard/create-donation-request" ? <LiveRequestEditor/> : path.startsWith("/dashboard/edit-donation-request/") ? <LiveRequestEditor key={path} id={path.split("/").at(-1)}/> : path === "/dashboard/all-users" ? <LiveAdminUsers/> : path === "/dashboard/my-donation-requests" || path === "/dashboard/all-blood-donation-request" ? <><PageTitle title={path.includes("all-blood") ? "All blood donation requests" : "My donation requests"} description="Track, filter and manage requests." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={17}/> New request</Button> : null}/><LiveRequestTable key={path} all={path.includes("all-blood")}/></> : <LiveDashboardOverview/>}
   </main></div></div>;
 }
-function TablePreview({title,headers,filter}) {
-  return <section className="panel"><div className="panel-head"><h2>{title}</h2>{filter}</div><div className="table-scroll"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead></table></div><Empty icon={ClipboardList} title="No live records" description="Records will appear after server integration."/></section>;
-}
 function Profile() {
   const {user,refresh}=useSession();
   const [edit,setEdit]=useState(false);
@@ -197,11 +196,7 @@ function Profile() {
     finally{setBusy(false);}
   }
   return <><PageTitle title="My profile" description="Review and update your donor information." action={<Button variant="outline" disabled={busy} onClick={()=>{setDistrict(user.district||"");setEdit(!edit);setMessage("");}}>{edit?"Cancel":"Edit profile"}</Button>}/><div className="form-card profile-card"><Avatar key={user.image} user={user} large/><form key={String(edit)+user.id+user.name+user.district+user.upazila+user.bloodGroup} onSubmit={save}><fieldset disabled={!edit || busy}><div className="form-grid"><Field label="Full name" name="name" defaultValue={user.name} required maxLength={100}/><Field label="Email address" type="email" value={user.email} disabled readOnly/><Field label="Blood group" name="bloodGroup" options={bloodGroups} defaultValue={user.bloodGroup} required/><LocationFields district={district} setDistrict={setDistrict} initialUpazila={district===user.district?user.upazila:""}/>{edit && <Field label="Profile photo" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"/>}</div>{edit && <Button type="submit" disabled={busy}>{busy?"Saving...":"Save changes"} <CheckCircle2 size={16}/></Button>}</fieldset>{message && <p role="status" className="form-hint">{message}</p>}</form></div></>;
-}function Funding() {
-  const [open,setOpen] = useState(false);
-  return <main className="container inner-page"><PageTitle eyebrow="Funding" title="Support RedRelay" description="Contribute to the network and view the funding history." action={<Button onClick={() => setOpen(true)}><HandHeart size={19}/> Give fund</Button>}/><TablePreview title="Funding history" headers={["Contributor","Amount","Date"]}/><AnimatePresence>{open && <motion.div className="modal-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="modal" role="dialog" aria-modal="true" aria-label="Give fund" initial={{scale:.97,y:12}} animate={{scale:1,y:0}} exit={{scale:.97,y:12}}><button className="icon-btn modal-close" onClick={()=>setOpen(false)} aria-label="Close"><X/></button><div className="round-icon"><Wallet/></div><h2>Give fund</h2><p className="muted">Payment will be enabled after SSLCOMMERZ sandbox integration. No money will be collected in this preview.</p><Field label="Amount (BDT)" type="number" min="1" placeholder="500"/><Button variant="outline" className="full-width" onClick={()=>setOpen(false)}>Close</Button></motion.div></motion.div>}</AnimatePresence></main>;
-}
-function NotFound() {return <main className="container inner-page"><Empty icon={CircleHelp} title="Page not found" description="This page is not part of the current preview."><Button href="/">Go home</Button></Empty></main>;}
+}function NotFound() {return <main className="container inner-page"><Empty icon={CircleHelp} title="Page not found" description="This page is not part of the current preview."><Button href="/">Go home</Button></Empty></main>;}
 
 export default function RedRelay() {
   const path = usePathname();
@@ -209,10 +204,11 @@ export default function RedRelay() {
   const dashboard = path.startsWith("/dashboard");
   const {status,error,refresh}=useSession(); const router=useRouter();
   const privatePage=dashboard || path==="/funding" || path.startsWith("/donation-requests/");
-  useEffect(()=>{if(privatePage && status==="anonymous") router.replace("/login?next="+encodeURIComponent(path));},[privatePage,status,router,path]);
+  useEffect(()=>{if(privatePage && status==="anonymous") router.replace("/login?next="+encodeURIComponent(path==="/funding"?path+window.location.search:path));},[privatePage,status,router,path]);
   const auth = path === "/login" || path === "/register";
-  let page = path === "/" ? <Home/> : auth ? <Auth key={path} register={path === "/register"}/> : path === "/search" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading donor search…</p></main>}><LiveDonorSearch/></Suspense> : path === "/donation-requests" ? <LiveRequests/> : path.startsWith("/donation-requests/") ? <LiveDetails key={path} id={path.split("/").at(-1)}/> : path === "/funding" ? <Funding/> : <NotFound/>;
+  let page = path === "/" ? <Home/> : auth ? <Auth key={path} register={path === "/register"}/> : path === "/search" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading donor search…</p></main>}><LiveDonorSearch/></Suspense> : path === "/donation-requests" ? <LiveRequests/> : path.startsWith("/donation-requests/") ? <LiveDetails key={path} id={path.split("/").at(-1)}/> : path === "/funding" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading funding...</p></main>}><Funding/></Suspense> : <NotFound/>;
   if(privatePage && status!=="authenticated") return <main className="container inner-page">{status==="error"?<Empty title="Connection unavailable" description={error}><Button onClick={refresh}>Try again</Button></Empty>:<p role="status">Checking your account...</p>}</main>;
   if (dashboard) return <Dashboard/>;
   return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatPreview/></>}</>;
 }
+
