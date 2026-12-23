@@ -39,3 +39,6 @@ The website uses original generated hospital-themed imagery and a custom RedRela
 ## Live site
 
 Production URL will be added after deployment.
+
+## Backend connection
+The Next.js API rewrite forwards /api requests to the Express server. Set API_SERVER_URL in .env.local if the backend is not running on port 5000. The API request helper supports Better Auth JWTs; the UI still needs to be wired to the live authentication and donation features.
