@@ -5,7 +5,8 @@ import Image from "next/image";
 import Link from "next/link";
 import { usePathname, useSearchParams, useRouter } from "next/navigation";
 import { motion, useReducedMotion, AnimatePresence } from "motion/react";
-import { ChatPreview, RequestDetailsPreview } from "./PreviewExtras";
+import { ChatPreview } from "./PreviewExtras";
+import { LiveDonorSearch, LiveRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
 import { useSession, uploadAvatar, postAuth } from "../lib/session";
 import locations from "../lib/locations.json";
 import {
@@ -163,41 +164,19 @@ function PageTitle({ title, description, eyebrow, action }) {
 function Empty({ icon: Icon = Search, title, description, children }) {
   return <div className="empty"><div className="empty-icon"><Icon size={32}/></div><h3>{title}</h3><p>{description}</p>{children}</div>;
 }
-function DonorSearch() {
-  const params = useSearchParams();
-  const [selectedGroup, setGroup] = useState(null);
-  const queryGroup = params.get("group");
-  const group = selectedGroup ?? (bloodGroups.includes(queryGroup) ? queryGroup : "");
-  const [district, setDistrict] = useState("");
-  const [searched, setSearched] = useState(false);
-
-  return <main className="container inner-page"><PageTitle eyebrow="Donor directory" title="Find blood donors" description="Search for potential donors by blood group and location."/><div className="form-card search-panel"><form className="search-form" onSubmit={e => {e.preventDefault();setSearched(true);}}><Field label="Blood group" options={bloodGroups} value={group} onChange={e => setGroup(e.target.value)} required/><LocationFields district={district} setDistrict={setDistrict}/><Button type="submit"><Search size={18}/> Search donors</Button></form></div><div className="result-panel"><Empty icon={Search} title={searched ? "Donor data is not connected yet" : "Start your donor search"} description={searched ? "This is the interface preview. Live matching will be available after server integration." : "Select the blood group, district and upazila above to find matching donors."}/></div></main>;
-}
-function Requests() {
-  return <main className="container inner-page"><PageTitle eyebrow="Blood requests" title="Someone may need your help." description="Explore pending blood donation requests and respond when you can help." action={<Button href="/login"><Plus size={18}/> Create a request</Button>}/><div className="filter-bar"><div className="filter-label"><Filter size={18}/> Pending requests</div><span className="muted">Live data not connected</span></div><div className="result-panel"><Empty icon={Droplet} title="No live requests to display" description="Blood donation requests will appear here when the application is connected to the backend."><Button variant="outline" href="/donation-requests/preview">Preview request details <ArrowRight size={16}/></Button></Empty></div></main>;
-}
-
 const donorLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/my-donation-requests","My requests",ClipboardList],["/dashboard/create-donation-request","Create request",Plus]];
-const adminLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/all-users","All users",Users],["/dashboard/all-blood-donation-request","All requests",ListChecks]];
+const adminLinks = [["/dashboard","Overview",LayoutDashboard],["/dashboard/profile","My profile",UserRound],["/dashboard/all-users","All users",Users],["/dashboard/all-blood-donation-request","All requests",ListChecks],["/dashboard/create-donation-request","Create request",Plus]];
 
 function Dashboard() {
   const path = usePathname(); const {user,logout}=useSession(); const router=useRouter(); const role=user.role[0].toUpperCase()+user.role.slice(1);
   const [sideOpen, setSideOpen] = useState(false);
-  const links = role === "Donor" ? donorLinks : adminLinks.filter(l => role === "Admin" || l[0] !== "/dashboard/all-users");
+  const links = role === "Donor" ? donorLinks : adminLinks.filter(l => role === "Admin" || !["/dashboard/all-users","/dashboard/create-donation-request"].includes(l[0]));
   return <div className="dashboard"><aside className={"sidebar " + (sideOpen ? "sidebar-open" : "")}><Brand/><div className="side-caption">Workspace</div><nav>{links.map(([href,label,Icon]) => <Link key={href} href={href} onClick={() => setSideOpen(false)} className={path === href ? "side-active" : ""}><Icon size={19}/>{label}</Link>)}</nav><div className="side-bottom"><Link href="/funding"><Wallet size={19}/> Funding</Link><Link href="/"><ArrowLeft size={19}/> Back to website</Link><button className="sidebar-logout" onClick={async()=>{try{await logout();router.push("/");}catch{router.refresh();}}}><LogOut size={19}/> Log out</button></div></aside><div className="dashboard-main"><header className="dash-top"><div className="dash-breadcrumb"><button className="icon-btn dash-menu" aria-label="Open dashboard menu" onClick={() => setSideOpen(!sideOpen)}><Menu size={22}/></button><span>Dashboard</span><ChevronRight size={15}/><strong>{links.find(l => l[0] === path)?.[1] || "Overview"}</strong></div><div className="role-preview"><span>{role} · {user.status}</span><Avatar user={user}/></div></header><main className="dash-body">
-    {!links.some(l=>l[0]===path) ? <Empty icon={ShieldCheck} title="Page unavailable" description="This page is not available for your current role."><Button href="/dashboard">Back to dashboard</Button></Empty> : path === "/dashboard/profile" ? <Profile/> : path.includes("create-donation-request") ? <CreateRequest/> : path.includes("all-users") ? <><PageTitle title="All users" description="Manage donor accounts, user status and roles."/><TablePreview title="User management" headers={["User","Email","Role","Status","Actions"]}/></> : path.includes("donation-requests") || path.includes("all-blood-donation-request") ? <><PageTitle title={path.includes("all-blood") ? "All blood donation requests" : "My donation requests"} description="Track, filter and manage requests." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={17}/> New request</Button> : null}/><RequestTable/></> : <DashboardOverview role={role}/>}
+    {!links.some(l=>l[0]===path) && !(path.startsWith("/dashboard/edit-donation-request/") && role!=="Volunteer") ? <Empty icon={ShieldCheck} title="Page unavailable" description="This page is not available for your current role."><Button href="/dashboard">Back to dashboard</Button></Empty> : path === "/dashboard/profile" ? <Profile/> : path === "/dashboard/create-donation-request" ? <LiveRequestEditor/> : path.startsWith("/dashboard/edit-donation-request/") ? <LiveRequestEditor key={path} id={path.split("/").at(-1)}/> : path === "/dashboard/all-users" ? <LiveAdminUsers/> : path === "/dashboard/my-donation-requests" || path === "/dashboard/all-blood-donation-request" ? <><PageTitle title={path.includes("all-blood") ? "All blood donation requests" : "My donation requests"} description="Track, filter and manage requests." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={17}/> New request</Button> : null}/><LiveRequestTable key={path} all={path.includes("all-blood")}/></> : <LiveDashboardOverview/>}
   </main></div></div>;
-}
-function DashboardOverview({role}) {
-  const {user}=useSession();
-  return <><PageTitle eyebrow={role + " dashboard"} title={"Welcome, "+user.name} description="Manage blood donation activity from your workspace." action={role === "Donor" ? <Button href="/dashboard/create-donation-request"><Plus size={18}/> Create request</Button> : null}/>{role === "Donor" ? <div className="dash-welcome"><div><HeartHandshake size={38}/><h2>Help someone find the blood they need.</h2><p>Create a request or explore pending requests in the network.</p><Button variant="light" href="/donation-requests">Explore requests <ArrowRight size={16}/></Button></div><div className="dash-welcome-art"><Droplet size={104}/></div></div> : <div className="stat-grid">{[[Users,"Total donors"],[Wallet,"Total funding"],[Droplet,"Blood requests"]].map(([Icon,label]) => <div className="stat-card" key={label}><div className="round-icon"><Icon size={22}/></div><span>{label}</span><strong>—</strong><small>Awaiting live data</small></div>)}</div>}<div className="dash-section"><h2>{role === "Donor" ? "Recent activity" : "Donation activity"}</h2><div className="panel"><Empty icon={role === "Donor" ? ClipboardList : ChartNoAxesCombined} title="No live activity yet" description="The dashboard is currently in design preview. Real data and permissions will be connected to the backend."/></div></div></>;
 }
 function TablePreview({title,headers,filter}) {
   return <section className="panel"><div className="panel-head"><h2>{title}</h2>{filter}</div><div className="table-scroll"><table><thead><tr>{headers.map(h => <th key={h}>{h}</th>)}</tr></thead></table></div><Empty icon={ClipboardList} title="No live records" description="Records will appear after server integration."/></section>;
-}
-function RequestTable() {
-  const [status,setStatus] = useState("");
-  return <TablePreview title="Donation requests" filter={<select className="filter-select" value={status} onChange={e => setStatus(e.target.value)}><option value="">All statuses</option><option>Pending</option><option>In progress</option><option>Done</option><option>Canceled</option></select>} headers={["Recipient","Location","Blood group","Donation date","Time","Status","Actions"]}/>;
 }
 function Profile() {
   const {user,refresh}=useSession();
@@ -218,11 +197,7 @@ function Profile() {
     finally{setBusy(false);}
   }
   return <><PageTitle title="My profile" description="Review and update your donor information." action={<Button variant="outline" disabled={busy} onClick={()=>{setDistrict(user.district||"");setEdit(!edit);setMessage("");}}>{edit?"Cancel":"Edit profile"}</Button>}/><div className="form-card profile-card"><Avatar key={user.image} user={user} large/><form key={String(edit)+user.id+user.name+user.district+user.upazila+user.bloodGroup} onSubmit={save}><fieldset disabled={!edit || busy}><div className="form-grid"><Field label="Full name" name="name" defaultValue={user.name} required maxLength={100}/><Field label="Email address" type="email" value={user.email} disabled readOnly/><Field label="Blood group" name="bloodGroup" options={bloodGroups} defaultValue={user.bloodGroup} required/><LocationFields district={district} setDistrict={setDistrict} initialUpazila={district===user.district?user.upazila:""}/>{edit && <Field label="Profile photo" name="avatar" type="file" accept="image/jpeg,image/png,image/webp"/>}</div>{edit && <Button type="submit" disabled={busy}>{busy?"Saving...":"Save changes"} <CheckCircle2 size={16}/></Button>}</fieldset>{message && <p role="status" className="form-hint">{message}</p>}</form></div></>;
-}function CreateRequest() {
-  const [district,setDistrict] = useState(""); const [message,setMessage] = useState("");
-  return <><PageTitle title="Create a new blood request" description="Provide the recipient’s location, hospital and donation details."/><div className="form-card"><form onSubmit={e=>{e.preventDefault();setMessage("Design preview — request has not been submitted.");}}><div className="form-grid"><Field label="Requester name" disabled placeholder="From your account"/><Field label="Requester email" disabled placeholder="From your account"/><Field label="Recipient name" required/><Field label="Blood group" options={bloodGroups} required/><LocationFields district={district} setDistrict={setDistrict}/><Field label="Hospital name" required/><Field label="Full address" required/><Field label="Donation date" type="date" required/><Field label="Donation time" type="time" required/></div><Field label="Request message" textarea required placeholder="Describe why blood is needed"/><Button type="submit">Create donation request <ArrowRight size={17}/></Button>{message && <p role="status" className="form-hint">{message}</p>}</form></div></>;
-}
-function Funding() {
+}function Funding() {
   const [open,setOpen] = useState(false);
   return <main className="container inner-page"><PageTitle eyebrow="Funding" title="Support RedRelay" description="Contribute to the network and view the funding history." action={<Button onClick={() => setOpen(true)}><HandHeart size={19}/> Give fund</Button>}/><TablePreview title="Funding history" headers={["Contributor","Amount","Date"]}/><AnimatePresence>{open && <motion.div className="modal-overlay" initial={{opacity:0}} animate={{opacity:1}} exit={{opacity:0}}><motion.div className="modal" role="dialog" aria-modal="true" aria-label="Give fund" initial={{scale:.97,y:12}} animate={{scale:1,y:0}} exit={{scale:.97,y:12}}><button className="icon-btn modal-close" onClick={()=>setOpen(false)} aria-label="Close"><X/></button><div className="round-icon"><Wallet/></div><h2>Give fund</h2><p className="muted">Payment will be enabled after SSLCOMMERZ sandbox integration. No money will be collected in this preview.</p><Field label="Amount (BDT)" type="number" min="1" placeholder="500"/><Button variant="outline" className="full-width" onClick={()=>setOpen(false)}>Close</Button></motion.div></motion.div>}</AnimatePresence></main>;
 }
@@ -233,10 +208,10 @@ export default function RedRelay() {
   const reduced = useReducedMotion();
   const dashboard = path.startsWith("/dashboard");
   const {status,error,refresh}=useSession(); const router=useRouter();
-  const privatePage=dashboard || path==="/funding";
+  const privatePage=dashboard || path==="/funding" || path.startsWith("/donation-requests/");
   useEffect(()=>{if(privatePage && status==="anonymous") router.replace("/login?next="+encodeURIComponent(path));},[privatePage,status,router,path]);
   const auth = path === "/login" || path === "/register";
-  let page = path === "/" ? <Home/> : auth ? <Auth key={path} register={path === "/register"}/> : path === "/search" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading donor search…</p></main>}><DonorSearch/></Suspense> : path === "/donation-requests" ? <Requests/> : path === "/donation-requests/preview" ? <RequestDetailsPreview/> : path === "/funding" ? <Funding/> : <NotFound/>;
+  let page = path === "/" ? <Home/> : auth ? <Auth key={path} register={path === "/register"}/> : path === "/search" ? <Suspense fallback={<main className="container inner-page"><p role="status">Loading donor search…</p></main>}><LiveDonorSearch/></Suspense> : path === "/donation-requests" ? <LiveRequests/> : path.startsWith("/donation-requests/") ? <LiveDetails key={path} id={path.split("/").at(-1)}/> : path === "/funding" ? <Funding/> : <NotFound/>;
   if(privatePage && status!=="authenticated") return <main className="container inner-page">{status==="error"?<Empty title="Connection unavailable" description={error}><Button onClick={refresh}>Try again</Button></Empty>:<p role="status">Checking your account...</p>}</main>;
   if (dashboard) return <Dashboard/>;
   return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatPreview/></>}</>;
