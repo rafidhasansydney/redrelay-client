@@ -1,44 +1,41 @@
 # RedRelay
 
-RedRelay is a blood donation network intended to connect registered donors with people who need blood, coordinate donation requests, and provide a role-based donor, volunteer, and administrator workspace.
+RedRelay connects blood donors and people seeking donations across Bangladesh. It provides public donor search and pending blood requests, a role-based dashboard and a sandbox funding workflow.
 
-## Current development milestone
+## Features
 
-The responsive frontend and initial user-interface preview are implemented. Authentication, MongoDB-backed records, role authorization, payment verification, and the AI provider still require backend integration. Preview actions do not create real requests, transfer funds, or send messages to external services.
+- Responsive home page, location-based donor search and public pending blood requests.
+- Better Auth registration, login, persistent sessions, profile updates and ImgBB profile photos.
+- Donor request creation, editing, deletion, acceptance, filtering and pagination.
+- Admin user management; volunteer request status management; dashboard statistics.
+- SSLCOMMERZ **sandbox-only** contribution history and verified checkout return states.
+- Educational Google Gemini blood donation assistant (requires a configured provider).
+- Contact form and admin support inbox.
 
-## Local preview
+## Run locally
+
+Use Node.js 22 or later. Install dependencies, configure the paired Express backend, then run:
 
 ```bash
 npm install
 npm run dev
 ```
 
-Open http://localhost:3000.
+Open http://localhost:3000. By default Next.js forwards API requests to http://127.0.0.1:5000. Set API_SERVER_URL in .env.local if using another backend. NEXT_PUBLIC_CONTACT_PHONE is an optional authorized public project support number; do not put any API keys in this repository.
 
 ```bash
 npm run lint
 npm run build
 ```
 
-## Interface
-
-- Home, blood donor search, and public donation requests
-- Registration and login
-- Donor, admin, and volunteer dashboard layout previews
-- Profile and donation-request form previews
-- Request details and donation confirmation preview
-- Funding and educational chatbot interface previews
-- Responsive navigation, page entrance transitions, scroll reveals, hover and tap feedback
-
 ## Technology
 
-Next.js App Router, React, Motion for React, Lucide React, and ESLint.
+Next.js App Router, React, Motion for React, Lucide React, custom responsive CSS and ESLint. MongoDB/Better Auth/ImgBB and payment/AI calls are handled by the Express API.
 
-The website uses original generated hospital-themed imagery and a custom RedRelay brand mark. The production images are optimized WebP/PNG files.
+Image assets are original generated hospital-themed illustrative imagery, not photographs of actual RedRelay users. Location data is imported from nuhil/bangladesh-geocode with its license in lib/LOCATION_DATA_LICENSE.txt.
 
-## Live site
+Backend repository: https://github.com/rafidhasansydney/redrelay-server
 
-Production URL will be added after deployment.
+## Testing and deployment
 
-## Backend connection
-The Next.js API rewrite forwards /api requests to the Express server. Set API_SERVER_URL in .env.local if the backend is not running on port 5000. The API request helper supports Better Auth JWTs; the UI still needs to be wired to the live authentication and donation features.
+The client lint and production build have passed locally. Real MongoDB authentication and avatar upload were verified; final request workflow, sandbox checkout, chatbot and deployment checks are tracked separately. A live website URL will be added after deployment.
