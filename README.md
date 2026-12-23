@@ -38,4 +38,5 @@ Backend repository: https://github.com/rafidhasansydney/redrelay-server
 
 ## Testing and deployment
 
-The client lint and production build have passed locally. Real MongoDB authentication and avatar upload were verified; final request workflow, sandbox checkout, chatbot and deployment checks are tracked separately. A live website URL will be added after deployment.
+The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Chatbot provider verification, deployment and final browser checks remain pending. A live website URL will be added after deployment.
+

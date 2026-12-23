@@ -97,7 +97,7 @@ export default function Funding(){
       {!payment.loading&&status!=="paid"&&status!=="session_error"&&<button className="button button-outline" onClick={refreshPayment} disabled={checking}><RefreshCw size={16}/> {checking?"Checking...":"Check payment status"}</button>}
       {status==="paid"&&<p className="muted">Your test contribution has been recorded in the funding history.</p>}
     </section>}
-    <section className="panel"><div className="panel-head"><h2>Funding history</h2><span className="muted">{history.data?.total??0} verified test contributions</span></div>
+    <section className="panel"><div className="panel-head"><h2>Funding history</h2><span className="muted">{history.data?.total??0} verified test {history.data?.total===1?"contribution":"contributions"}</span></div>
       {history.loading?<p className="live-loading" role="status">Loading funding history...</p>:history.error?<div className="empty"><h3>Unable to load funding</h3><p>{history.error}</p><button className="button button-outline" onClick={()=>setRevision(v=>v+1)}>Try again</button></div>:!entries.length?<div className="empty"><div className="empty-icon"><Wallet size={30}/></div><h3>No verified contributions yet</h3><p>Successful sandbox payments will appear here.</p></div>:<div className="table-scroll"><table><thead><tr><th>Contributor</th><th>Amount</th><th>Date</th><th>Status</th></tr></thead><tbody>{entries.map(row=><tr key={row.id}><td>{row.donorName}</td><td>{money(row.amount)}</td><td>{date(row.date)}</td><td><span className="status-pill done">Verified · test</span></td></tr>)}</tbody></table></div>}
       {history.data?.pages>1&&<div className="page-controls"><button className="button button-outline" disabled={page===1} onClick={()=>setPage(p=>p-1)}>Previous</button><span>Page {page} of {history.data.pages}</span><button className="button button-outline" disabled={page>=history.data.pages} onClick={()=>setPage(p=>p+1)}>Next</button></div>}
     </section>
@@ -112,3 +112,4 @@ export default function Funding(){
     </dialog>
   </main>;
 }
+
