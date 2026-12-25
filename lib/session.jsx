@@ -26,7 +26,8 @@ export function SessionProvider({children}) {
     }
     return null;
   },[]);
-  useEffect(()=>{ const timer=setTimeout(()=>refresh(),0); return ()=>{clearTimeout(timer);generation.current++;}; },[refresh]);
+  const invalidate=useCallback(()=>{generation.current++;},[]);
+  useEffect(()=>{const timer=setTimeout(()=>refresh(),0);return ()=>{clearTimeout(timer);invalidate();};},[refresh,invalidate]);
   const logout=async()=>{
     await authRequest("sign-out",{method:"POST"});
     generation.current++;
