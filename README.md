@@ -38,7 +38,7 @@ Backend repository: https://github.com/rafidhasansydney/redrelay-server
 
 ## Testing and deployment
 
-The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Google Gemini chatbot returned a live answer to a general blood-donation preparation question. Public deployment and final production browser checks remain pending. A live website URL will be added after deployment.
+The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Google Gemini chatbot returned a live answer to a general blood-donation preparation question. Three reviewer accounts (admin, volunteer and donor) passed live login, JWT and role-specific dashboard and user-management permission checks. Reviewer credentials are shared only privately. Public deployment and final production browser checks remain pending. A live website URL will be added after deployment.
 
 
 
