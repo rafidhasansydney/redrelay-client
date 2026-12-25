@@ -18,7 +18,7 @@ function Header({title,description,action,eyebrow}) {
   return <div className="page-title"><div>{eyebrow&&<span className="section-kicker">{eyebrow}</span>}<h1>{title}</h1><p>{description}</p></div>{action}</div>;
 }
 function Btn({children,href,variant="primary",className="",type="button",...props}){
-  const cls="button button-"+variant+" "+className;
+  const cls="d-btn button button-"+variant+" "+className;
   return href?<Link className={cls} href={href} {...props}>{children}</Link>:<button className={cls} type={type} {...props}>{children}</button>;
 }
 function Input({label,options,textarea,type="text",...props}){
@@ -55,7 +55,7 @@ function useData(path,auth=false){
   return {...state,reload:()=>setRevision(v=>v+1)};
 }
 function Feedback({resource,empty,children}){
-  if(resource.loading)return <div className="live-loading" role="status"><span className="loading-dot"/>Loading records...</div>;
+  if(resource.loading)return <div className="live-loading" role="status"><span className="d-loading d-loading-spinner d-loading-sm" aria-hidden="true"/>Loading records...</div>;
   if(resource.error)return <Empty title="Unable to load records" description={resource.error}><Btn variant="outline" onClick={resource.reload}>Try again</Btn></Empty>;
   if(!resource.data)return null;
   return empty||children;
@@ -64,7 +64,7 @@ function Pages({data,page,onChange}){
   if(!data||data.pages<=1)return null;
   return <div className="page-controls"><Btn variant="outline" disabled={page<=1} onClick={()=>onChange(p=>p-1)}>Previous</Btn><span>Page {page} of {data.pages}</span><Btn variant="outline" disabled={page>=data.pages} onClick={()=>onChange(p=>p+1)}>Next</Btn></div>;
 }
-function Status({value}){return <span className={"status-pill "+value}>{statusName(value)}</span>;}
+function Status({value}){return <span className={"d-badge status-pill "+value}>{statusName(value)}</span>;}
 function Confirmation({title,description,confirm,onConfirm,onClose,busy,fields=[]}){
   const dialog=useRef(null);
   useEffect(()=>{
@@ -155,7 +155,8 @@ export function LiveAdminUsers(){
   async function update(){
     setBusy(true);setNotice("");try{await apiRequest("users/admin/"+selected.id,{auth:true,method:"PATCH",body:selected.body});setNotice("Account permissions updated.");setSelected(null);resource.reload();}catch(error){setNotice(error.message);setSelected(null);}finally{setBusy(false);}
   }
-  return <><Header title="All users" description="Manage donor accounts, user status and roles."/><section className="panel"><div className="panel-head"><h2>User management</h2><select className="filter-select" value={filter} aria-label="Filter user status" onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option></select></div><Feedback resource={resource} empty={resource.data&&!rows.length?<Empty title="No matching accounts" description="Try a different status."/>:null}><div className="table-scroll"><table><thead><tr>{["User","Email","Role","Status","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><td><div className="live-person"><Portrait user={row}/><strong>{row.name}</strong></div></td><td>{row.email}</td><td>{row.role}</td><td><span className={"status-pill "+(row.status==="active"?"done":"canceled")}>{row.status}</span></td><td>{row.id===user.id?<span className="muted">Your account</span>:<div className="live-table-actions"><button onClick={()=>setSelected({id:row.id,name:row.name,body:{status:row.status==="active"?"blocked":"active"},label:row.status==="active"?"Block user":"Unblock user"})}>{row.status==="active"?"Block":"Unblock"}</button>{row.role==="donor"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"volunteer"},label:"Make volunteer"})}>Make volunteer</button>}{row.role!=="admin"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"admin"},label:"Make admin"})}>Make admin</button>}</div>}</td></tr>)}</tbody></table></div></Feedback><Pages data={resource.data} page={page} onChange={setPage}/>{notice&&<p className="form-hint" role="status">{notice}</p>}</section>{selected&&<Confirmation title={selected.label+"?"} description={"This changes access permissions for "+selected.name+"."} confirm="Confirm" onConfirm={update} onClose={()=>setSelected(null)} busy={busy}/>}</>;
+  return <><Header title="All users" description="Manage donor accounts, user status and roles."/><section className="panel"><div className="panel-head"><h2>User management</h2><select className="filter-select" value={filter} aria-label="Filter user status" onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option></select></div><Feedback resource={resource} empty={resource.data&&!rows.length?<Empty title="No matching accounts" description="Try a different status."/>:null}><div className="table-scroll"><table><thead><tr>{["User","Email","Role","Status","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><td><div className="live-person"><Portrait user={row}/><strong>{row.name}</strong></div></td><td>{row.email}</td><td>{row.role}</td><td><span className={"d-badge status-pill "+(row.status==="active"?"done":"canceled")}>{row.status}</span></td><td>{row.id===user.id?<span className="muted">Your account</span>:<div className="live-table-actions"><button onClick={()=>setSelected({id:row.id,name:row.name,body:{status:row.status==="active"?"blocked":"active"},label:row.status==="active"?"Block user":"Unblock user"})}>{row.status==="active"?"Block":"Unblock"}</button>{row.role==="donor"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"volunteer"},label:"Make volunteer"})}>Make volunteer</button>}{row.role!=="admin"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"admin"},label:"Make admin"})}>Make admin</button>}</div>}</td></tr>)}</tbody></table></div></Feedback><Pages data={resource.data} page={page} onChange={setPage}/>{notice&&<p className="form-hint" role="status">{notice}</p>}</section>{selected&&<Confirmation title={selected.label+"?"} description={"This changes access permissions for "+selected.name+"."} confirm="Confirm" onConfirm={update} onClose={()=>setSelected(null)} busy={busy}/>}</>;
 }
+
 
 

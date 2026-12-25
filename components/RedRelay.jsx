@@ -27,7 +27,7 @@ function Brand({ light = false }) {
 }
 
 function Button({ children, href, variant = "primary", className = "", type = "button", ...props }) {
-  const classes = "button button-" + variant + " " + className;
+  const classes = "d-btn button button-" + variant + " " + className;
   if (href) return <Link href={href} className={classes} {...props}>{children}</Link>;
   return <button type={type} className={classes} {...props}>{children}</button>;
 }
@@ -212,6 +212,7 @@ export default function RedRelay() {
   if (dashboard) return <Dashboard/>;
   return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatAssistant/></>}</>;
 }
+
 
 
 

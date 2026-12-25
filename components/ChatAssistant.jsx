@@ -66,8 +66,9 @@ export default function ChatAssistant(){
         {configured===false&&<p className="form-hint">The AI provider is not configured yet.</p>}
       </div>
       <div className="chat-note">General information only; ask a healthcare professional about individual eligibility. Questions may be sent to Google Gemini. Do not enter personal or medical details. <a href="https://www.who.int/campaigns/world-blood-donor-day/who-can-give-blood" target="_blank" rel="noopener noreferrer">WHO eligibility guidance.</a></div>
-      <form className="chat-form" onSubmit={submit}><input aria-label="General blood donation question" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Ask a general question" maxLength={450} disabled={busy}/><button className="button button-primary" type="submit" disabled={!draft.trim()||busy} aria-label="Send message"><Send size={17}/></button></form>
+      <form className="chat-form" onSubmit={submit}><input aria-label="General blood donation question" value={draft} onChange={e=>setDraft(e.target.value)} placeholder="Ask a general question" maxLength={450} disabled={busy}/><button className="d-btn button button-primary" type="submit" disabled={!draft.trim()||busy} aria-label="Send message"><Send size={17}/></button></form>
     </motion.section>}</AnimatePresence>
     <button className="chat-toggle" onClick={()=>setOpen(!open)} aria-label={open?"Close blood donation assistant":"Open blood donation assistant"} aria-expanded={open}>{open?<X size={25}/>:<MessageCircle size={25}/>}</button>
   </div>;
 }
+

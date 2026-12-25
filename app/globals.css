@@ -1,3 +1,12 @@
+/* DaisyUI with scoped component names, no Tailwind preflight reset. */
+@import "tailwindcss/theme.css" layer(theme);
+@import "tailwindcss/utilities.css" layer(utilities);
+@plugin "daisyui" {
+  themes: light --default;
+  prefix: "d-";
+  include: button, badge, loading, alert;
+  logs: false;
+}
 :root {
   --red:#b51f38; --red-dark:#93162a; --pink:#fbe7eb; --ink:#202b33;
   --muted:#66717d; --line:#e8e5e3; --paper:#fff; --warm:#fff9f7;
@@ -356,3 +365,7 @@ fieldset .button{margin-top:18px}
 .contact-honeypot{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}.contact-privacy{font-size:12px;line-height:1.55;color:var(--muted);margin:9px 0 14px}.contact-success{margin-top:10px;border:1px solid #b8ddca;background:#e9f6ee;color:#236846;padding:12px;border-radius:8px;font-size:13px}.contact-inbox-list{display:grid}.contact-inbox-item{padding:18px 20px;border-top:1px solid #ebe6e4;display:grid;grid-template-columns:1fr auto;gap:9px;align-items:start}.contact-inbox-message{grid-column:1/-1;white-space:pre-wrap;overflow-wrap:anywhere;line-height:1.6}.contact-inbox-item .button{justify-self:start;font-size:12px;min-height:36px}.contact-inbox-item .muted{font-size:12px;overflow-wrap:anywhere}.contact-note a{text-decoration:underline}
 .assistant-copy{display:grid;gap:8px;white-space:normal}.assistant-copy p{margin:0}.assistant-copy ul,.assistant-copy ol{padding-left:19px;margin:0;display:grid;gap:7px}.assistant-copy ul{list-style:disc}.assistant-copy ol{list-style:decimal}.assistant-copy strong{font-weight:700;color:var(--ink)}
 .confirm-dialog .confirm-form{display:grid;gap:12px}.confirm-dialog .field input[readonly]{background:#faf8f7;color:var(--ink)}.confirm-dialog .modal h2{padding-right:28px}
+
+/* Maintain the existing RedRelay palette on the library primitives. */
+:root{--color-primary:#b51f38;--color-primary-content:#fff;--radius-field:10px;--radius-selector:10px}
+.d-loading{color:var(--red);flex:none}.status-pill.d-badge{width:auto;min-height:26px;height:auto}.button.d-btn{height:auto;text-transform:none}
