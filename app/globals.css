@@ -370,3 +370,4 @@ fieldset .button{margin-top:18px}
 :root{--color-primary:#b51f38;--color-primary-content:#fff;--radius-field:10px;--radius-selector:10px}
 .d-loading{color:var(--red);flex:none}.status-pill.d-badge{width:auto;min-height:26px;height:auto}.button.d-btn{height:auto;text-transform:none}
 .error-page{min-height:80vh;display:grid;align-content:start;gap:25px;padding-top:30px}.error-page .empty{min-height:380px}.error-page .empty h1{font-size:clamp(28px,4vw,42px)}
+.home-pending .section-heading{margin-bottom:25px}.home-pending-action{display:flex;justify-content:center;margin-top:24px}.home-pending .live-result{display:flex;flex-direction:column}.home-pending .live-result .button{margin-top:auto}

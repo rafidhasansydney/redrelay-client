@@ -8,7 +8,7 @@ import { motion, useReducedMotion, AnimatePresence } from "motion/react";
 import ChatAssistant from "./ChatAssistant";
 import Funding from "./Funding";
 import ContactInbox, { ContactForm, ContactNumber } from "./Contact";
-import { LiveDonorSearch, LiveRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
+import { LiveDonorSearch, LiveRequests, LiveHomeRequests, LiveDetails, LiveRequestEditor, LiveRequestTable, LiveDashboardOverview, LiveAdminUsers } from "./LiveData";
 import { useSession, uploadAvatar, postAuth } from "../lib/session";
 import locations from "../lib/locations.json";
 import {
@@ -70,6 +70,9 @@ function Footer() {
 }
 
 function Home() {
+  const {user}=useSession();
+  const joinHref=user?'/dashboard':'/register';
+  const requestHref=user?(user.status==='active' && ['donor','admin'].includes(user.role)?'/dashboard/create-donation-request':'/dashboard'):'/login?next=%2Fdashboard%2Fcreate-donation-request';
   return <main>
     <section className="hero-wrap container">
       <div className="hero">
@@ -78,7 +81,7 @@ function Home() {
           <div className="hero-kicker"><span className="status-dot" /> A blood donation network for Bangladesh</div>
           <h1>Be there when<br className="desktop-break" /> someone needs<br className="desktop-break" /> <span>your blood.</span></h1>
           <p>Find a blood donor near you, respond to a request, or join a community committed to helping others when it matters most.</p>
-          <div className="hero-actions"><Button href="/register">Join as a donor <ArrowRight size={18} /></Button><Button variant="outline" href="/search"><Search size={18} /> Search donors</Button></div>
+          <div className="hero-actions"><Button href={joinHref}>{user?"Your dashboard":"Join as a donor"} <ArrowRight size={18} /></Button><Button variant="outline" href="/search"><Search size={18} /> Search donors</Button></div>
           <div className="hero-foot"><ShieldCheck size={17} /><span>Connect with donors. Coordinate with the hospital.</span></div>
         </div>
         <div className="hero-photo-note"><span className="photo-note-dot" /> Voluntary blood donation</div>
@@ -88,19 +91,20 @@ function Home() {
       <Reveal className="quick-grid">
         <Link href="/search" className="quick-card"><div className="round-icon"><Search size={22} /></div><div><h3>Find a donor</h3><p>Search by blood group and location.</p></div><ArrowUpRight className="quick-arrow" size={20}/></Link>
         <Link href="/donation-requests" className="quick-card"><div className="round-icon"><Droplet size={22} /></div><div><h3>Respond to a request</h3><p>See active blood donation requests.</p></div><ArrowUpRight className="quick-arrow" size={20}/></Link>
-        <Link href="/login" className="quick-card"><div className="round-icon"><HeartHandshake size={22} /></div><div><h3>Request blood</h3><p>Create a request for someone in need.</p></div><ArrowUpRight className="quick-arrow" size={20}/></Link>
+        <Link href={requestHref} className="quick-card"><div className="round-icon"><HeartHandshake size={22} /></div><div><h3>Request blood</h3><p>Create a request for someone in need.</p></div><ArrowUpRight className="quick-arrow" size={20}/></Link>
       </Reveal>
     </section>
     <section className="section container">
       <Reveal className="section-heading"><span className="section-kicker">How RedRelay works</span><h2>Help starts with a connection.</h2><p>Request blood, find a willing donor, and coordinate the donation at the hospital.</p></Reveal>
       <div className="story-grid">
         <Reveal className="story-card"><div className="story-photo"><Image src="/images/donor-checkin.webp" alt="A donor speaking with hospital staff at check-in" fill sizes="(max-width: 750px) 100vw, 42vw"/></div><div className="story-copy"><div className="round-icon"><ClipboardList size={24}/></div><h3>Connect with the right donor.</h3><p>Create a blood request with the recipient&apos;s hospital, blood group and location. Registered donors can view pending requests and respond.</p><Link href="/donation-requests" className="text-link">View blood requests <ArrowRight size={16}/></Link></div></Reveal>
-        <Reveal className="story-card" delay={0.08}><div className="story-photo"><Image src="/images/donor-care.webp" alt="A donor reclining at a donation station with a healthcare worker" fill sizes="(max-width: 750px) 100vw, 42vw"/></div><div className="story-copy"><div className="round-icon"><HeartPulse size={24}/></div><h3>Make your donation count.</h3><p>Respond to a request and arrange a visit to the specified hospital. Medical professionals assess whether donation is appropriate.</p><Link href="/register" className="text-link">Join the network <ArrowRight size={16}/></Link></div></Reveal>
+        <Reveal className="story-card" delay={0.08}><div className="story-photo"><Image src="/images/donor-care.webp" alt="A donor reclining at a donation station with a healthcare worker" fill sizes="(max-width: 750px) 100vw, 42vw"/></div><div className="story-copy"><div className="round-icon"><HeartPulse size={24}/></div><h3>Make your donation count.</h3><p>Respond to a request and arrange a visit to the specified hospital. Medical professionals assess whether donation is appropriate.</p><Link href={joinHref} className="text-link">{user?"Go to your dashboard":"Join the network"} <ArrowRight size={16}/></Link></div></Reveal>
       </div>
     </section>
+    <LiveHomeRequests/>
     <section className="section-tint"><div className="container groups-section"><Reveal><span className="section-kicker">Find the right blood group</span><h2>Every blood group matters.</h2><p>Choose a blood group to start your donor search.</p></Reveal><Reveal className="blood-grid">{bloodGroups.map(group => <Link href={"/search?group=" + encodeURIComponent(group)} className="blood-tile" key={group}><Droplet size={20}/><strong>{group}</strong><ArrowRight size={15}/></Link>)}</Reveal></div></section>
     <section className="section container contact-grid" id="contact"><Reveal><span className="section-kicker">Contact us</span><h2>Let&apos;s make it easier to help.</h2><p>Have a question about using RedRelay? Send a message to the platform team.</p><ContactNumber/><div className="contact-note"><CircleHelp size={22}/><span>For urgent medical needs, contact the treating hospital directly.</span></div></Reveal><Reveal className="form-card"><ContactForm/></Reveal></section>
-    <section className="container final-cta"><Reveal className="cta-panel"><div><HeartHandshake size={36}/><h2>One decision can make a difference.</h2><p>Be part of the network when someone needs help.</p></div><Button variant="light" href="/register">Become a donor <ArrowRight size={18}/></Button></Reveal></section>
+    <section className="container final-cta"><Reveal className="cta-panel"><div><HeartHandshake size={36}/><h2>One decision can make a difference.</h2><p>Be part of the network when someone needs help.</p></div><Button variant="light" href={joinHref}>{user?"Your dashboard":"Become a donor"} <ArrowRight size={18}/></Button></Reveal></section>
   </main>;
 }
 
@@ -212,6 +216,7 @@ export default function RedRelay() {
   if (dashboard) return <Dashboard/>;
   return <><Nav/><motion.div key={path} className="route-content" initial={reduced ? false : {opacity:0,y:7}} animate={{opacity:1,y:0}} transition={{duration:.26,ease:"easeOut"}}>{page}</motion.div>{!auth && <><Footer/><ChatAssistant/></>}</>;
 }
+
 
 
 
