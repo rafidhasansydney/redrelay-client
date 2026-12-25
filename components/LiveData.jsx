@@ -1,11 +1,11 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, useSearchParams } from "next/navigation";
 import { ArrowLeft, ArrowRight, CalendarDays, CheckCircle2, ClipboardList, Clock, Droplet, HeartHandshake, Hospital, MapPin, Plus, Search, UserRound, Users, Wallet, X, ShieldCheck } from "lucide-react";
-import { AnimatePresence, motion, useReducedMotion } from "motion/react";
+import { motion } from "motion/react";
 import { apiRequest } from "../lib/api";
 import { useSession } from "../lib/session";
 import locations from "../lib/locations.json";
@@ -65,11 +65,17 @@ function Pages({data,page,onChange}){
   return <div className="page-controls"><Btn variant="outline" disabled={page<=1} onClick={()=>onChange(p=>p-1)}>Previous</Btn><span>Page {page} of {data.pages}</span><Btn variant="outline" disabled={page>=data.pages} onClick={()=>onChange(p=>p+1)}>Next</Btn></div>;
 }
 function Status({value}){return <span className={"status-pill "+value}>{statusName(value)}</span>;}
-function Confirmation({title,description,confirm,onConfirm,onClose,busy}){
-  const reduced=useReducedMotion();
-  return <AnimatePresence><motion.div className="modal-overlay" initial={reduced?false:{opacity:0}} animate={{opacity:1}} exit={{opacity:0}} onClick={()=>!busy&&onClose()}><motion.div className="modal" role="dialog" aria-modal="true" aria-label={title} initial={reduced?false:{scale:.97,y:10}} animate={{scale:1,y:0}} onClick={e=>e.stopPropagation()}>
-    <button className="icon-btn modal-close" onClick={onClose} disabled={busy} aria-label="Close"><X/></button><h2>{title}</h2><p className="muted">{description}</p><div className="live-modal-actions"><Btn variant="outline" onClick={onClose} disabled={busy}>Go back</Btn><Btn onClick={onConfirm} disabled={busy}>{busy?"Please wait...":confirm}</Btn></div>
-  </motion.div></motion.div></AnimatePresence>;
+function Confirmation({title,description,confirm,onConfirm,onClose,busy,fields=[]}){
+  const dialog=useRef(null);
+  useEffect(()=>{
+    const element=dialog.current;
+    if(element&&!element.open)element.showModal();
+    return ()=>{if(element?.open)element.close();};
+  },[]);
+  return <dialog ref={dialog} className="fund-dialog confirm-dialog" aria-label={title} onCancel={e=>{e.preventDefault();if(!busy)onClose();}} onClick={e=>{if(e.target===dialog.current&&!busy)onClose();}}><div className="modal">
+    <button className="icon-btn modal-close" onClick={onClose} disabled={busy} aria-label="Close"><X/></button><h2>{title}</h2><p className="muted">{description}</p>
+    <form onSubmit={e=>{e.preventDefault();if(!busy)onConfirm();}} className="confirm-form">{fields.map(({label,value})=><Input key={label} label={label} value={value} readOnly/>)}<div className="live-modal-actions"><Btn variant="outline" onClick={onClose} disabled={busy} autoFocus>Go back</Btn><Btn type="submit" disabled={busy}>{busy?"Please wait...":confirm}</Btn></div></form>
+  </div></dialog>;
 }
 export function LiveDonorSearch(){
   const params=useSearchParams();
@@ -100,7 +106,7 @@ export function LiveDetails({id}){
   const [confirm,setConfirm]=useState(false);const [busy,setBusy]=useState(false);const [notice,setNotice]=useState("");
   const record=resource.data?.request;
   async function accept(){setBusy(true);setNotice("");try{await apiRequest("requests/"+id+"/respond",{auth:true,method:"POST"});setNotice("Donation confirmed. Coordinate directly with the specified hospital.");setConfirm(false);resource.reload();}catch(e){setNotice(e.message);setConfirm(false);}finally{setBusy(false);}}
-  return <main className="container inner-page"><Link className="back-link" href="/donation-requests"><ArrowLeft size={16}/> Back to blood requests</Link><Feedback resource={resource}>{record&&<div className="detail-layout"><section className="panel detail-card"><div className="detail-top"><div className="detail-blood"><Droplet size={24}/><strong>{record.bloodGroup}</strong></div><div><span className="section-kicker">Blood donation request</span><h1>{record.recipientName}</h1><p>{record.hospital}</p></div></div><Status value={record.status}/><div className="detail-fields">{[[UserRound,"Recipient",record.recipientName],[Hospital,"Hospital",record.hospital],[MapPin,"Location",record.upazila+", "+record.district],[CalendarDays,"Donation date",record.date],[Clock,"Donation time",record.time],[Droplet,"Blood group",record.bloodGroup],[MapPin,"Address",record.address],[UserRound,"Requester",record.requesterName],[UserRound,"Requester email",record.requesterEmail]].map(([Icon,label,value])=><div key={label} className="detail-field"><Icon size={21}/><div><span>{label}</span><strong>{value}</strong></div></div>)}</div><h2>Request message</h2><p>{record.message}</p></section><aside className="panel detail-support"><div className="round-icon"><ShieldCheck size={24}/></div><h2>Can you help?</h2><p>Confirm your willingness to donate. Medical staff will assess donor suitability and coordinate the donation.</p>{record.status==="pending"&&user?.status==="active"&&record.ownerId!==user.id?<Btn className="full-width" onClick={()=>setConfirm(true)}>Donate blood <ArrowRight size={17}/></Btn>:<Status value={record.status}/>} {notice&&<p className="form-hint" role="status">{notice}</p>}</aside></div>}</Feedback>{confirm&&<Confirmation title="Confirm your donation" description={"Donor: "+user.name+" ("+user.email+"). Confirm only if you can coordinate with the hospital."} confirm="Confirm donation" onConfirm={accept} onClose={()=>setConfirm(false)} busy={busy}/>}</main>;
+  return <main className="container inner-page"><Link className="back-link" href="/donation-requests"><ArrowLeft size={16}/> Back to blood requests</Link><Feedback resource={resource}>{record&&<div className="detail-layout"><section className="panel detail-card"><div className="detail-top"><div className="detail-blood"><Droplet size={24}/><strong>{record.bloodGroup}</strong></div><div><span className="section-kicker">Blood donation request</span><h1>{record.recipientName}</h1><p>{record.hospital}</p></div></div><Status value={record.status}/><div className="detail-fields">{[[UserRound,"Recipient",record.recipientName],[Hospital,"Hospital",record.hospital],[MapPin,"Location",record.upazila+", "+record.district],[CalendarDays,"Donation date",record.date],[Clock,"Donation time",record.time],[Droplet,"Blood group",record.bloodGroup],[MapPin,"Address",record.address],[UserRound,"Requester",record.requesterName],[UserRound,"Requester email",record.requesterEmail]].map(([Icon,label,value])=><div key={label} className="detail-field"><Icon size={21}/><div><span>{label}</span><strong>{value}</strong></div></div>)}</div><h2>Request message</h2><p>{record.message}</p></section><aside className="panel detail-support"><div className="round-icon"><ShieldCheck size={24}/></div><h2>Can you help?</h2><p>Confirm your willingness to donate. Medical staff will assess donor suitability and coordinate the donation.</p>{record.status==="pending"&&user?.status==="active"&&record.ownerId!==user.id?<Btn className="full-width" onClick={()=>setConfirm(true)}>Donate blood <ArrowRight size={17}/></Btn>:<Status value={record.status}/>} {notice&&<p className="form-hint" role="status">{notice}</p>}</aside></div>}</Feedback>{confirm&&<Confirmation title="Confirm your donation" description="Confirm only if you can coordinate with the hospital." fields={[{label:"Donor name",value:user.name},{label:"Donor email",value:user.email}]} confirm="Confirm donation" onConfirm={accept} onClose={()=>setConfirm(false)} busy={busy}/>}</main>;
 }
 export function LiveRequestEditor({id}){
   const {user}=useSession();const router=useRouter();
@@ -151,4 +157,5 @@ export function LiveAdminUsers(){
   }
   return <><Header title="All users" description="Manage donor accounts, user status and roles."/><section className="panel"><div className="panel-head"><h2>User management</h2><select className="filter-select" value={filter} aria-label="Filter user status" onChange={e=>{setFilter(e.target.value);setPage(1);}}><option value="">All statuses</option><option value="active">Active</option><option value="blocked">Blocked</option></select></div><Feedback resource={resource} empty={resource.data&&!rows.length?<Empty title="No matching accounts" description="Try a different status."/>:null}><div className="table-scroll"><table><thead><tr>{["User","Email","Role","Status","Actions"].map(h=><th key={h}>{h}</th>)}</tr></thead><tbody>{rows.map(row=><tr key={row.id}><td><div className="live-person"><Portrait user={row}/><strong>{row.name}</strong></div></td><td>{row.email}</td><td>{row.role}</td><td><span className={"status-pill "+(row.status==="active"?"done":"canceled")}>{row.status}</span></td><td>{row.id===user.id?<span className="muted">Your account</span>:<div className="live-table-actions"><button onClick={()=>setSelected({id:row.id,name:row.name,body:{status:row.status==="active"?"blocked":"active"},label:row.status==="active"?"Block user":"Unblock user"})}>{row.status==="active"?"Block":"Unblock"}</button>{row.role==="donor"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"volunteer"},label:"Make volunteer"})}>Make volunteer</button>}{row.role!=="admin"&&<button onClick={()=>setSelected({id:row.id,name:row.name,body:{role:"admin"},label:"Make admin"})}>Make admin</button>}</div>}</td></tr>)}</tbody></table></div></Feedback><Pages data={resource.data} page={page} onChange={setPage}/>{notice&&<p className="form-hint" role="status">{notice}</p>}</section>{selected&&<Confirmation title={selected.label+"?"} description={"This changes access permissions for "+selected.name+"."} confirm="Confirm" onConfirm={update} onClose={()=>setSelected(null)} busy={busy}/>}</>;
 }
+
 
