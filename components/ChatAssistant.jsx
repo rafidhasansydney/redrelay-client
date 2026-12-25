@@ -4,6 +4,31 @@ import { AnimatePresence, motion, useReducedMotion } from "motion/react";
 import { MessageCircle, Send, X } from "lucide-react";
 import { apiRequest } from "../lib/api";
 
+// Render a small, deliberately safe subset of generated Markdown. React escapes
+// the text; provider responses cannot inject HTML, links or event handlers.
+function emphasis(text){
+  return text.split(/(\*\*[^*]+\*\*)/g).map((part,i)=>part.startsWith("**")&&part.endsWith("**")?<strong key={i}>{part.slice(2,-2)}</strong>:part);
+}
+function AssistantText({text}){
+  const blocks=[];
+  let current=null;
+  for(const line of String(text).split(/\r?\n/)){
+    const trimmed=line.trim();
+    if(!trimmed){current=null;continue;}
+    const bullet=trimmed.match(/^[-*•]\s+(.+)$/);
+    const numbered=trimmed.match(/^\d+[.)]\s+(.+)$/);
+    if(bullet||numbered){
+      const kind=bullet?"ul":"ol";
+      if(current?.kind!==kind){current={kind,items:[]};blocks.push(current);}
+      current.items.push((bullet||numbered)[1]);
+      continue;
+    }
+    current=null;
+    blocks.push({kind:"p",text:trimmed.replace(/^#{1,6}\s+/,"")});
+  }
+  return <div className="assistant-copy">{blocks.map((block,i)=>block.kind==="p"?<p key={i}>{emphasis(block.text)}</p>:block.kind==="ul"?<ul key={i}>{block.items.map((item,k)=><li key={k}>{emphasis(item)}</li>)}</ul>:<ol key={i}>{block.items.map((item,k)=><li key={k}>{emphasis(item)}</li>)}</ol>)}</div>;
+}
+
 export default function ChatAssistant(){
   const [open,setOpen]=useState(false);
   const [draft,setDraft]=useState("");
@@ -35,7 +60,7 @@ export default function ChatAssistant(){
       <header className="chat-header"><div className="chat-bubble-icon"><MessageCircle size={21}/></div><div><strong>RedRelay assistant</strong><small>Blood donation education</small></div><button className="chat-close" onClick={()=>setOpen(false)} aria-label="Close assistant"><X size={20}/></button></header>
       <div className="chat-messages" ref={scroller} role="log" aria-live="polite"><div className="chat-message assistant">Ask about general blood donation eligibility, preparation, the donation process or aftercare.</div>
         {!messages.length&&<div className="chat-suggestions">{["How should I prepare for blood donation?","What happens after donating blood?"].map(q=><button key={q} onClick={()=>setDraft(q)}>{q}</button>)}</div>}
-        {messages.map((m,i)=><div key={i} className={"chat-message "+m.role}>{m.text}</div>)}
+        {messages.map((m,i)=><div key={i} className={"chat-message "+m.role}>{m.role==="assistant"?<AssistantText text={m.text}/>:m.text}</div>)}
         {busy&&<div className="chat-message assistant">Preparing a response...</div>}
         {error&&<div role="alert" className="form-hint">{error}</div>}
         {configured===false&&<p className="form-hint">The AI provider is not configured yet.</p>}
