@@ -30,7 +30,7 @@ npm run build
 
 ## Technology
 
-Next.js App Router, React, Motion for React, Lucide React, custom responsive CSS and ESLint. MongoDB/Better Auth/ImgBB and payment/AI calls are handled by the Express API.
+Next.js App Router, React, DaisyUI, Tailwind CSS (via @tailwindcss/postcss), Motion for React, Lucide React, custom responsive CSS and ESLint. DaisyUI supplies scoped button, badge and loading components without replacing the original visual system. MongoDB/Better Auth/ImgBB and payment/AI calls are handled by the Express API.
 
 Image assets are original generated hospital-themed illustrative imagery, not photographs of actual RedRelay users. Location data is imported from nuhil/bangladesh-geocode with its license in lib/LOCATION_DATA_LICENSE.txt.
 
@@ -38,5 +38,14 @@ Backend repository: https://github.com/rafidhasansydney/redrelay-server
 
 ## Testing and deployment
 
-The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Chatbot provider verification, deployment and final browser checks remain pending. A live website URL will be added after deployment.
+The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Google Gemini chatbot returned a live answer to a general blood-donation preparation question. Public deployment and final production browser checks remain pending. A live website URL will be added after deployment.
 
+
+
+## Deployment on Vercel
+
+Import this repository as a Next.js project. Set API_SERVER_URL to the actual HTTPS public Express service origin (without a trailing path), then redeploy. Optional NEXT_PUBLIC_CONTACT_PHONE is an authorized, publicly listed platform support number. Never configure database, payment or Gemini credentials in the frontend project.
+
+Browser API calls are same-origin and forwarded through the Next.js rewrite, including Better Auth cookie/JWT requests. In the server project set CLIENT_ORIGIN and BETTER_AUTH_URL to the final Vercel origin. Validate a direct private-route reload and hosted payment return after deploying both apps.
+
+The dashboard includes seven-day request activity and the directory supports browser Print / Save PDF. The printed result includes only the public directory fields visible on screen.
