@@ -1,24 +1,35 @@
 "use client";
-import { createContext, useCallback, useContext, useEffect, useState } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import { authRequest } from "./api";
 
 const SessionContext = createContext(null);
+const wait=ms=>new Promise(resolve=>setTimeout(resolve,ms));
 export function SessionProvider({children}) {
   const [state,setState]=useState({status:"loading",user:null,error:""});
+  const generation=useRef(0);
   const refresh=useCallback(async()=>{
-    try {
-      const result=await authRequest("get-session");
-      const user=result?.user || null;
-      setState({status:user?"authenticated":"anonymous",user,error:""});
-      return user;
-    } catch {
-      setState({status:"error",user:null,error:"Unable to reach the authentication server. Please try again."});
-      return null;
+    const current=++generation.current;
+    setState(old=>old.user?old:{status:"loading",user:null,error:""});
+    for(let attempt=0;attempt<2;attempt++){
+      try {
+        const result=await authRequest("get-session",{signal:AbortSignal.timeout(75_000)});
+        const user=result?.user || null;
+        if(current===generation.current)setState({status:user?"authenticated":"anonymous",user,error:""});
+        return user;
+      } catch(error) {
+        if(current!==generation.current)return null;
+        const transient=!error.status||[408,429,500,502,503,504].includes(error.status);
+        if(transient&&attempt===0){await wait(2500);if(current!==generation.current)return null;continue;}
+        setState(old=>({status:"error",user:old.user,error:"The authentication server may be starting or temporarily unavailable. Please try again."}));
+        return null;
+      }
     }
+    return null;
   },[]);
-  useEffect(()=>{ const timer=setTimeout(()=>refresh(),0); return ()=>clearTimeout(timer); },[refresh]);
+  useEffect(()=>{ const timer=setTimeout(()=>refresh(),0); return ()=>{clearTimeout(timer);generation.current++;}; },[refresh]);
   const logout=async()=>{
     await authRequest("sign-out",{method:"POST"});
+    generation.current++;
     setState({status:"anonymous",user:null,error:""});
   };
   return <SessionContext.Provider value={{...state,refresh,logout}}>{children}</SessionContext.Provider>;
