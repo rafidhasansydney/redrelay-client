@@ -2,6 +2,10 @@
 
 RedRelay connects blood donors and people seeking donations across Bangladesh. It provides public donor search and pending blood requests, a role-based dashboard and a sandbox funding workflow.
 
+Live website: https://redrelay-client.vercel.app
+
+Backend API: https://redrelay-server.onrender.com
+
 ## Features
 
 - Responsive home page, location-based donor search and public pending blood requests.
@@ -38,13 +42,13 @@ Backend repository: https://github.com/rafidhasansydney/redrelay-server
 
 ## Testing and deployment
 
-The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Google Gemini chatbot returned a live answer to a general blood-donation preparation question. Three reviewer accounts (admin, volunteer and donor) passed live login, JWT and role-specific dashboard and user-management permission checks. Reviewer credentials are shared only privately. Public deployment and final production browser checks remain pending. A live website URL will be added after deployment.
+The client lint and production build have passed locally. Real MongoDB authentication, ImgBB avatar upload, donation lifecycle and role permissions passed live smoke checks. A BDT 100 sandbox checkout was verified and persisted exactly once in MongoDB; no real money was collected. Google Gemini chatbot returned a live answer to a general blood-donation preparation question. Three reviewer accounts (admin, volunteer and donor) passed live login, JWT and role-specific dashboard and user-management permission checks. Reviewer credentials are shared only privately. The Vercel frontend and Render API have deployed successfully. The public frontend API health endpoint returned a connected MongoDB status, and public home, donor search and blood request routes render in production. The production reviewer smoke check passed all 21 checks, including HTTPS sign-in and secure HTTP-only session cookies for all three roles, JWT, protected APIs, session revocation, public donor privacy, verified sandbox funding history, live Gemini and direct route HTTP reloads. The interactive admin dashboard also remained authenticated after a browser refresh and correctly showed the BDT 100 test funding total. A second BDT 50 sandbox checkout completed from the deployed Vercel website, returned to the hosted funding page, and displayed two verified test contributions (BDT 150 in total). No real money was collected.
 
 
 
 ## Deployment on Vercel
 
-Import this repository as a Next.js project. Set API_SERVER_URL to the actual HTTPS public Express service origin (without a trailing path), then redeploy. Optional NEXT_PUBLIC_CONTACT_PHONE is an authorized, publicly listed platform support number. Never configure database, payment or Gemini credentials in the frontend project.
+Import this repository as a Next.js project. Set API_SERVER_URL to the actual HTTPS public Express service origin (without a trailing path), then redeploy. NEXT_PUBLIC_CONTACT_PHONE is the authorized publicly listed platform support number, configured as a production environment variable. Never configure database, payment or Gemini credentials in the frontend project.
 
 Browser API calls are same-origin and forwarded through the Next.js rewrite, including Better Auth cookie/JWT requests. In the server project set CLIENT_ORIGIN and BETTER_AUTH_URL to the final Vercel origin. Validate a direct private-route reload and hosted payment return after deploying both apps.
 
